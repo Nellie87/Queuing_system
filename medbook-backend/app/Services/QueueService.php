@@ -6,8 +6,47 @@ use App\Models\Customer;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
+use App\Exceptions\InvalidTransitionException;
+use App\Exceptions\QueueConflictException;
+
 class QueueService
-{
+    {
+        private const ALLOWED_TRANSITIONS = [
+        'Waiting'      => ['Being Served', 'Cancelled'],
+        'Being Served' => ['Completed', 'Waiting'],
+        'Completed'    => [],
+        'Cancelled'    => [],
+    ];
+
+    public function transitionStatus(Customer $customer, string $newStatus): void
+    {
+        $allowed = self::ALLOWED_TRANSITIONS[$customer->status] ?? [];
+
+        if (! in_array($newStatus, $allowed, true)) {
+            throw new InvalidTransitionException(
+                "Cannot move customer from {$customer->status} to {$newStatus}."
+            );
+        }
+
+        if ($newStatus === 'Being Served') {
+            $this->assertNoOneElseBeingServed($customer);
+        }
+
+        $customer->status = $newStatus;
+        $customer->save();
+    }
+
+    private function assertNoOneElseBeingServed(Customer $customer): void
+    {
+        $alreadyServing = Customer::where('status', 'Being Served')
+            ->where('id', '!=', $customer->id)
+            ->lockForUpdate()
+            ->exists();
+
+        if ($alreadyServing) {
+            throw new QueueConflictException('Another customer is already being served.');
+        }
+    }
    public function calculateEffectivePriority(Customer $customer, Carbon $asOf): string
     {
         $waitingMinutes = $customer->original_arrival_at->diffInMinutes($asOf);
