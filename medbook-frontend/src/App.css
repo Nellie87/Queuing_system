@@ -233,6 +233,101 @@ button.error-popup-btn:hover {
   border-color: #912018;
 }
 
+.toaster {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 12px 12px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 10px 32px rgba(18, 34, 38, 0.16);
+  pointer-events: auto;
+  animation: toast-in 220ms ease-out;
+}
+
+.toast-success {
+  border: 1px solid #B6E4C8;
+}
+
+.toast-error {
+  border: 1px solid #FECDCA;
+}
+
+.toast-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.toast-success .toast-icon {
+  color: #054F31;
+  background: #D1FADF;
+}
+
+.toast-error .toast-icon {
+  color: #B42318;
+  background: #FEE4E2;
+}
+
+.toast-message {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+button.toast-dismiss {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: -4px -4px 0 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+button.toast-dismiss:hover {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .status-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -709,9 +804,16 @@ fieldset.field {
     flex-direction: column;
     align-items: stretch;
   }
+  .toaster {
+    right: 16px;
+    left: 16px;
+    bottom: 16px;
+    width: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .live-dot::before { animation: none; }
   button { transition: none; }
+  .toast { animation: none; }
 }

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import ErrorPopup from './ErrorPopup';
 import { localDateTimeValue, toIsoDateTime } from './priorityHelpers';
 
 const SERVICES = [
@@ -17,13 +16,12 @@ const PRIORITIES = [
   { value: 'Emergency', hint: 'Serve immediately' },
 ];
 
-export default function AddCustomerForm({ onAdd }) {
+export default function AddCustomerForm({ onAdd, onToast }) {
   const [name, setName] = useState('');
   const [service, setService] = useState('');
   const [customService, setCustomService] = useState('');
   const [arrival, setArrival] = useState(localDateTimeValue);
   const [priority, setPriority] = useState('Normal');
-  const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
   const isOther = service === '__other__';
@@ -31,10 +29,9 @@ export default function AddCustomerForm({ onAdd }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setError(null);
 
     if (isOther && !finalService) {
-      setError('Enter a name for the service.');
+      onToast?.('Enter a name for the service.', 'error');
       return;
     }
 
@@ -52,7 +49,7 @@ export default function AddCustomerForm({ onAdd }) {
       setArrival(localDateTimeValue());
       setPriority('Normal');
     } catch (err) {
-      setError(err.message || 'Could not add this customer. Check the details and try again.');
+      onToast?.(err.message || 'Could not add this customer. Check the details and try again.', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -138,12 +135,6 @@ export default function AddCustomerForm({ onAdd }) {
           {submitting ? 'Adding…' : 'Add to queue'}
         </button>
       </div>
-
-      <ErrorPopup
-        title="Couldn’t add this customer"
-        message={error}
-        onClose={() => setError(null)}
-      />
     </form>
   );
 }

@@ -3,8 +3,16 @@ import { getQueue, getServing, addCustomer, updateStatus } from './api';
 import QueueTable from './QueueTable';
 import AddCustomerForm from './AddCustomerForm';
 import ErrorPopup from './ErrorPopup';
+import Toaster, { useToasts } from './Toaster';
 import { formatWaitingTime, initials, PRIORITY_STYLES } from './priorityHelpers';
 import './App.css';
+
+const STATUS_TOASTS = {
+  'Being Served': (name) => `Now serving ${name}`,
+  Completed: (name) => `${name} marked as done`,
+  Waiting: (name) => `${name} put back in the queue`,
+  Cancelled: (name) => `${name} cancelled`,
+};
 
 export default function App() {
   const [customers, setCustomers] = useState([]);
@@ -14,6 +22,7 @@ export default function App() {
   const [popupError, setPopupError] = useState(null);
   const [lastRefresh, setLastRefresh] = useState(null);
   const wasOfflineRef = useRef(false);
+  const { toasts, toast, dismiss } = useToasts();
 
   const refresh = useCallback(async () => {
     try {
@@ -45,18 +54,23 @@ export default function App() {
 
   async function handleAdd(customer) {
     await addCustomer(customer);
+    toast(`${customer.name} added to the queue`);
     await refresh();
   }
 
+  function personName(id) {
+    if (serving?.id === id) return serving.name;
+    return customers.find((c) => c.id === id)?.name || 'Customer';
+  }
+
   async function handleStatusChange(id, status) {
+    const name = personName(id);
     try {
       await updateStatus(id, status);
+      toast((STATUS_TOASTS[status] || ((n) => `${n} updated`))(name));
       await refresh();
     } catch (err) {
-      setPopupError({
-        title: 'Couldn’t update the queue',
-        message: err.message,
-      });
+      toast(err.message || 'Couldn’t update the queue', 'error');
     }
   }
 
@@ -96,7 +110,7 @@ export default function App() {
           <div>
             <h1 className="page-title">Waiting room</h1>
             <p className="page-subtitle">
-              People are ordered automatically — longer waits move them up.
+              People are ordered automatically -longer waits move them up.
             </p>
           </div>
           <div className="stat-pills">
@@ -153,7 +167,7 @@ export default function App() {
                 </div>
               </>
             ) : (
-              <div className="status-card-empty">Desk is free — start the next person</div>
+              <div className="status-card-empty">Desk is free -start the next person</div>
             )}
           </div>
 
@@ -204,7 +218,7 @@ export default function App() {
         <div className="legend">
           <span className="legend-item">
             <span className="legend-dot" style={{ background: '#B42318' }} />
-            Emergency — served first
+            Emergency -served first
           </span>
           <span className="legend-item">
             <span className="legend-dot" style={{ background: '#B54708' }} />
@@ -217,7 +231,7 @@ export default function App() {
           <span className="legend-item legend-note">Priority rises the longer someone waits</span>
         </div>
 
-        <AddCustomerForm onAdd={handleAdd} />
+        <AddCustomerForm onAdd={handleAdd} onToast={toast} />
 
         <section className="queue-section">
           <div className="section-header">
@@ -233,6 +247,7 @@ export default function App() {
         message={popupError?.message}
         onClose={() => setPopupError(null)}
       />
+      <Toaster toasts={toasts} onDismiss={dismiss} />
     </div>
   );
 }
