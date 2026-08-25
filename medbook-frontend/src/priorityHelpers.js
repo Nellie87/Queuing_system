@@ -1,7 +1,7 @@
 export const PRIORITY_STYLES = {
-  Emergency: { color: '#B42318', bg: '#FEF3F2', label: 'Emergency' },
-  Priority:  { color: '#B54708', bg: '#FFFAEB', label: 'Priority' },
-  Normal:    { color: '#175CD3', bg: '#EFF8FF', label: 'Normal' },
+  Emergency: { color: 'var(--priority-emergency)', bg: 'var(--priority-emergency-bg)', label: 'Emergency' },
+  Priority:  { color: 'var(--priority-priority)', bg: 'var(--priority-priority-bg)', label: 'Priority' },
+  Normal:    { color: 'var(--priority-normal)', bg: 'var(--priority-normal-bg)', label: 'Normal' },
 };
 
 export const STATUS_LABELS = {

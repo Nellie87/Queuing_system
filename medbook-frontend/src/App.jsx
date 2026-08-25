@@ -129,117 +129,123 @@ export default function App() {
           </div>
         </div>
 
-        <div className="status-row">
-          <div className="status-card serving-card">
-            <div className="status-card-label">Now serving</div>
-            {loading ? (
-              <div className="status-skeleton">
-                <span className="skeleton avatar-skel" />
-                <div>
-                  <div className="skeleton skel-name" />
-                  <div className="skeleton skel-meta" />
-                </div>
-              </div>
-            ) : serving ? (
-              <>
-                <div className="status-person">
-                  <span className="avatar avatar-on-green">{initials(serving.name)}</span>
-                  <div>
-                    <div className="status-card-name">{serving.name}</div>
-                    <div className="status-card-meta">{serving.service_required}</div>
-                  </div>
-                </div>
-                <div className="status-card-actions">
-                  <button
-                    type="button"
-                    className="btn-on-dark-solid"
-                    onClick={() => handleStatusChange(serving.id, 'Completed')}
-                  >
-                    Mark done
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-on-dark-ghost"
-                    onClick={() => handleStatusChange(serving.id, 'Waiting')}
-                  >
-                    Put back in queue
-                  </button>
-                </div>
-              </>
-            ) : (
-              <div className="status-card-empty">Desk is free -start the next person</div>
-            )}
-          </div>
-
-          <div className="status-card next-card">
-            <div className="status-card-label">Next to serve</div>
-            {loading ? (
-              <div className="status-skeleton">
-                <span className="skeleton avatar-skel" />
-                <div>
-                  <div className="skeleton skel-name" />
-                  <div className="skeleton skel-meta" />
-                </div>
-              </div>
-            ) : nextUp ? (
-              <>
-                <div className="status-person">
-                  <span className="avatar avatar-on-dark">{initials(nextUp.name)}</span>
-                  <div>
-                    <div className="status-card-name">{nextUp.name}</div>
-                    <div className="status-card-meta">
-                      {nextUp.service_required} · waiting {formatWaitingTime(nextUp.waiting_minutes)}
+        <div className="desk-layout">
+          <div className="status-row">
+              <div className="status-card serving-card">
+                <div className="status-card-label">Now serving</div>
+                {loading ? (
+                  <div className="status-skeleton">
+                    <span className="skeleton avatar-skel" />
+                    <div>
+                      <div className="skeleton skel-name" />
+                      <div className="skeleton skel-meta" />
                     </div>
-                    {nextStyle && (
-                      <span className="priority-chip" style={{ color: nextStyle.color, background: nextStyle.bg }}>
-                        {nextStyle.label}
-                      </span>
-                    )}
                   </div>
-                </div>
-                {!serving && (
-                  <div className="status-card-actions">
-                    <button
-                      type="button"
-                      className="btn-on-dark-solid"
-                      onClick={() => handleStatusChange(nextUp.id, 'Being Served')}
-                    >
-                      Start serving
-                    </button>
-                  </div>
+                ) : serving ? (
+                  <>
+                    <div className="status-person">
+                      <span className="avatar avatar-on-green">{initials(serving.name)}</span>
+                      <div>
+                        <div className="status-card-name">{serving.name}</div>
+                        <div className="status-card-meta">{serving.service_required}</div>
+                      </div>
+                    </div>
+                    <div className="status-card-actions">
+                      <button
+                        type="button"
+                        className="btn-on-dark-solid"
+                        onClick={() => handleStatusChange(serving.id, 'Completed')}
+                      >
+                        Mark done
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-on-dark-ghost"
+                        onClick={() => handleStatusChange(serving.id, 'Waiting')}
+                      >
+                        Put back in queue
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="status-card-empty">Desk is free -start the next person</div>
                 )}
-              </>
-            ) : (
-              <div className="status-card-empty">No one is waiting</div>
-            )}
+              </div>
+
+              <div className="status-card next-card">
+                <div className="status-card-label">Next to serve</div>
+                {loading ? (
+                  <div className="status-skeleton">
+                    <span className="skeleton avatar-skel" />
+                    <div>
+                      <div className="skeleton skel-name" />
+                      <div className="skeleton skel-meta" />
+                    </div>
+                  </div>
+                ) : nextUp ? (
+                  <>
+                    <div className="status-person">
+                      <span className="avatar avatar-on-dark">{initials(nextUp.name)}</span>
+                      <div>
+                        <div className="status-card-name">{nextUp.name}</div>
+                        <div className="status-card-meta">
+                          {nextUp.service_required} · waiting {formatWaitingTime(nextUp.waiting_minutes)}
+                        </div>
+                        {nextStyle && (
+                          <span className="priority-chip" style={{ color: nextStyle.color, background: nextStyle.bg }}>
+                            {nextStyle.label}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    {!serving && (
+                      <div className="status-card-actions">
+                        <button
+                          type="button"
+                          className="btn-on-dark-solid"
+                          onClick={() => handleStatusChange(nextUp.id, 'Being Served')}
+                        >
+                          Start serving
+                        </button>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="status-card-empty">No one is waiting</div>
+                )}
+              </div>
+            </div>
+
+          <section className="queue-section">
+            <div className="section-header">
+              <h2>Queue</h2>
+              <span className="count-chip">{customers.length} waiting</span>
+            </div>
+            <div className="queue-scroll">
+              <QueueTable customers={customers} onStatusChange={handleStatusChange} />
+            </div>
+          </section>
+
+          <div className="desk-tools">
+            <div className="legend">
+              <span className="legend-item">
+                <span className="legend-dot" style={{ background: PRIORITY_STYLES.Emergency.color }} />
+                Emergency -served first
+              </span>
+              <span className="legend-item">
+                <span className="legend-dot" style={{ background: PRIORITY_STYLES.Priority.color }} />
+                Priority
+              </span>
+              <span className="legend-item">
+                <span className="legend-dot" style={{ background: PRIORITY_STYLES.Normal.color }} />
+                Normal
+              </span>
+              <span className="legend-item legend-note">Priority rises the longer someone waits</span>
+            </div>
+
+            <AddCustomerForm onAdd={handleAdd} onToast={toast} />
           </div>
         </div>
-
-        <div className="legend">
-          <span className="legend-item">
-            <span className="legend-dot" style={{ background: '#B42318' }} />
-            Emergency -served first
-          </span>
-          <span className="legend-item">
-            <span className="legend-dot" style={{ background: '#B54708' }} />
-            Priority
-          </span>
-          <span className="legend-item">
-            <span className="legend-dot" style={{ background: '#175CD3' }} />
-            Normal
-          </span>
-          <span className="legend-item legend-note">Priority rises the longer someone waits</span>
-        </div>
-
-        <AddCustomerForm onAdd={handleAdd} onToast={toast} />
-
-        <section className="queue-section">
-          <div className="section-header">
-            <h2>Queue</h2>
-            <span className="count-chip">{customers.length} waiting</span>
-          </div>
-          <QueueTable customers={customers} onStatusChange={handleStatusChange} />
-        </section>
       </main>
 
       <ErrorPopup

@@ -25,7 +25,7 @@ export default function QueueTable({ customers, onStatusChange }) {
           </svg>
         </div>
         <strong>No one is waiting</strong>
-        <p>Add a customer above to start the queue.</p>
+        <p>Add a customer to start the queue.</p>
       </div>
     );
   }
