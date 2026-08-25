@@ -1,7 +1,7 @@
 export const PRIORITY_STYLES = {
-  Emergency: { color: '#B23A1A', bg: '#FDECE6', label: 'Emergency' },
-  Priority:  { color: '#93650A', bg: '#FCF1DC', label: 'Priority' },
-  Normal:    { color: '#2F5A76', bg: '#E9F1F6', label: 'Normal' },
+  Emergency: { color: '#B42318', bg: '#FEF3F2', label: 'Emergency' },
+  Priority:  { color: '#B54708', bg: '#FFFAEB', label: 'Priority' },
+  Normal:    { color: '#175CD3', bg: '#EFF8FF', label: 'Normal' },
 };
 
 export const STATUS_LABELS = {
@@ -20,6 +20,7 @@ export const TRANSITION_LABELS = {
 };
 
 export function formatWaitingTime(minutes) {
+  if (minutes <= 0) return '0m';
   if (minutes < 60) return `${minutes}m`;
   const hrs = Math.floor(minutes / 60);
   const mins = minutes % 60;
@@ -29,4 +30,13 @@ export function formatWaitingTime(minutes) {
 export function escalationNote(customer) {
   if (customer.original_priority === customer.effective_priority) return null;
   return `Escalated from ${customer.original_priority}`;
+}
+
+export function initials(name) {
+  return String(name || '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('') || '?';
 }

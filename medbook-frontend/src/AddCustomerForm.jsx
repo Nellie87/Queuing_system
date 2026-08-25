@@ -9,6 +9,12 @@ const SERVICES = [
   'Billing',
 ];
 
+const PRIORITIES = [
+  { value: 'Normal', hint: 'Standard visit' },
+  { value: 'Priority', hint: 'Needs sooner care' },
+  { value: 'Emergency', hint: 'Serve immediately' },
+];
+
 export default function AddCustomerForm({ onAdd }) {
   const [name, setName] = useState('');
   const [service, setService] = useState('');
@@ -52,37 +58,84 @@ export default function AddCustomerForm({ onAdd }) {
 
   return (
     <form className="add-form" onSubmit={handleSubmit}>
-      <h2>Add someone to the queue</h2>
-      <div className="form-row">
-        <input placeholder="Customer name" value={name} onChange={(e) => setName(e.target.value)} required />
-        <select value={service} onChange={(e) => setService(e.target.value)} required>
-          <option value="" disabled>Service required</option>
-          {SERVICES.map((s) => (
-            <option key={s} value={s}>{s}</option>
-          ))}
-          <option value="__other__">Other…</option>
-        </select>
-        {isOther && (
+      <div className="form-heading">
+        <h2>Add to queue</h2>
+        <p>Check in a customer and they will be ordered automatically.</p>
+      </div>
+
+      <div className="form-grid">
+        <label className="field">
+          <span>Customer name</span>
           <input
-            placeholder="Enter service name"
-            value={customService}
-            onChange={(e) => setCustomService(e.target.value)}
+            placeholder="e.g. Jane Wanjiku"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
             required
           />
+        </label>
+
+        <label className="field">
+          <span>Service</span>
+          <select value={service} onChange={(e) => setService(e.target.value)} required>
+            <option value="" disabled>
+              Choose a service
+            </option>
+            {SERVICES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+            <option value="__other__">Other…</option>
+          </select>
+        </label>
+
+        {isOther && (
+          <label className="field field-span">
+            <span>Service name</span>
+            <input
+              placeholder="Enter service name"
+              value={customService}
+              onChange={(e) => setCustomService(e.target.value)}
+              required
+            />
+          </label>
         )}
+
+        <label className="field">
+          <span>Arrived at</span>
+          <input
+            type="datetime-local"
+            value={arrival}
+            onChange={(e) => setArrival(e.target.value)}
+            required
+          />
+        </label>
+
+        <fieldset className="field field-span">
+          <legend>Priority</legend>
+          <div className="priority-picks" role="radiogroup" aria-label="Priority">
+            {PRIORITIES.map((p) => (
+              <button
+                key={p.value}
+                type="button"
+                className={`priority-pick priority-pick-${p.value.toLowerCase()} ${priority === p.value ? 'is-selected' : ''}`}
+                onClick={() => setPriority(p.value)}
+                aria-pressed={priority === p.value}
+              >
+                <strong>{p.value}</strong>
+                <span>{p.hint}</span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
       </div>
-      <div className="form-row">
-        <input type="datetime-local" value={arrival} onChange={(e) => setArrival(e.target.value)} required />
-        <select value={priority} onChange={(e) => setPriority(e.target.value)}>
-          <option value="Normal">Normal</option>
-          <option value="Priority">Priority</option>
-          <option value="Emergency">Emergency</option>
-        </select>
+
+      <div className="form-footer">
+        {error && <div className="form-error">{error}</div>}
         <button type="submit" className="primary" disabled={submitting}>
           {submitting ? 'Adding…' : 'Add to queue'}
         </button>
       </div>
-      {error && <div className="form-error">{error}</div>}
     </form>
   );
 }
