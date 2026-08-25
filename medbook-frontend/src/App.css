@@ -26,47 +26,32 @@ body {
 }
 
 /* --- Next up hero card --- */
-.next-up {
-  background: #1C2426;
-  color: white;
-  border-radius: 14px;
-  padding: 24px 28px;
-  margin-bottom: 28px;
+.status-row {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 20px;
 }
 
-.next-up-label {
+.status-card {
+  flex: 1;
+  border-radius: 14px;
+  padding: 20px 22px;
+}
+
+.serving-card { background: #21713D; color: white; }
+.next-card { background: #1C2426; color: white; }
+
+.status-card-label {
   font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #A9B3B4;
+  opacity: 0.75;
   margin-bottom: 8px;
 }
 
-.next-up-name {
-  font-size: 30px;
-  font-weight: 700;
-  margin-bottom: 6px;
-}
-
-.next-up-meta {
-  font-size: 14px;
-  color: #C9D1D2;
-}
-
-.next-up-empty {
-  font-size: 16px;
-  color: #C9D1D2;
-}
-
-/* --- Badges --- */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-}
+.status-card-name { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+.status-card-meta { font-size: 14px; opacity: 0.85; }
+.status-card-empty { font-size: 15px; opacity: 0.75; }
 
 .status-pill {
   display: inline-block;

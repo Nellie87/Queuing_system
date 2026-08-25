@@ -46,4 +46,8 @@ class CustomerController extends Controller
     {
         return response()->json($this->queueService->nextToServe(now()));
     }
+    public function serving()
+{
+    return response()->json($this->queueService->currentlyServing());
+}
 }

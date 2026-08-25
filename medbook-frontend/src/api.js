@@ -31,3 +31,8 @@ export async function updateStatus(id, status) {
   });
   return handleResponse(res);
 }
+
+export async function getServing() {
+  const res = await fetch(`${BASE_URL}/customers/serving`);
+  return handleResponse(res);
+}

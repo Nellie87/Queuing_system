@@ -100,4 +100,9 @@ class QueueService
     {
         return $this->sortWaitingCustomers($asOf)->first();
     }
+
+    public function currentlyServing(): ?Customer
+{
+    return Customer::where('status', 'Being Served')->first();
+}
 }

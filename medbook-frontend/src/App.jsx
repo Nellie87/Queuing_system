@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { getQueue, addCustomer, updateStatus } from './api';
+import { getQueue, getServing, addCustomer, updateStatus } from './api';
 import QueueTable from './QueueTable';
 import AddCustomerForm from './AddCustomerForm';
 import { formatWaitingTime, PRIORITY_STYLES } from './priorityHelpers';
@@ -7,13 +7,15 @@ import './App.css';
 
 export default function App() {
   const [customers, setCustomers] = useState([]);
+  const [serving, setServing] = useState(null);
   const [loading, setLoading] = useState(true);
   const [connectionError, setConnectionError] = useState(null);
 
   const refresh = useCallback(async () => {
     try {
-      const data = await getQueue();
-      setCustomers(data);
+      const [queue, current] = await Promise.all([getQueue(), getServing()]);
+      setCustomers(queue);
+      setServing(current);
       setConnectionError(null);
     } catch (err) {
       setConnectionError(err.message);
@@ -29,7 +31,7 @@ export default function App() {
   }, [refresh]);
 
   async function handleAdd(customer) {
-    await addCustomer(customer); // AddCustomerForm already catches this
+    await addCustomer(customer);
     await refresh();
   }
 
@@ -38,7 +40,7 @@ export default function App() {
       await updateStatus(id, status);
       await refresh();
     } catch (err) {
-      alert(err.message); // simple for now; can upgrade to inline styling later
+      alert(err.message);
     }
   }
 
@@ -58,21 +60,37 @@ export default function App() {
         </div>
       )}
 
-      <div className="next-up">
-        <div className="next-up-label">Next to serve</div>
-        {loading ? (
-          <div className="next-up-empty">Loading…</div>
-        ) : nextUp ? (
-          <>
-            <div className="next-up-name">{nextUp.name}</div>
-            <div className="next-up-meta">
-              {nextUp.service_required} · waiting {formatWaitingTime(nextUp.waiting_minutes)} ·{' '}
-              <span style={{ color: nextStyle.color }}>{nextStyle.label}</span>
-            </div>
-          </>
-        ) : (
-          <div className="next-up-empty">No one is waiting.</div>
-        )}
+      <div className="status-row">
+        <div className="status-card serving-card">
+          <div className="status-card-label">Currently being served</div>
+          {loading ? (
+            <div className="status-card-empty">Loading…</div>
+          ) : serving ? (
+            <>
+              <div className="status-card-name">{serving.name}</div>
+              <div className="status-card-meta">{serving.service_required}</div>
+            </>
+          ) : (
+            <div className="status-card-empty">No one right now</div>
+          )}
+        </div>
+
+        <div className="status-card next-card">
+          <div className="status-card-label">Next to serve</div>
+          {loading ? (
+            <div className="status-card-empty">Loading…</div>
+          ) : nextUp ? (
+            <>
+              <div className="status-card-name">{nextUp.name}</div>
+              <div className="status-card-meta">
+                {nextUp.service_required} · waiting {formatWaitingTime(nextUp.waiting_minutes)} ·{' '}
+                <span style={{ color: nextStyle.color }}>{nextStyle.label}</span>
+              </div>
+            </>
+          ) : (
+            <div className="status-card-empty">No one is waiting</div>
+          )}
+        </div>
       </div>
 
       <div className="legend">

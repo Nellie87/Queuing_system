@@ -2,7 +2,16 @@ import { useState } from 'react';
 
 export default function AddCustomerForm({ onAdd }) {
   const [name, setName] = useState('');
+  // const [service, setService] = useState('');
   const [service, setService] = useState('');
+  const SERVICES = [
+  'General Consultation',
+  'Lab Tests',
+  'Pharmacy',
+  'Vaccination',
+  'Records Update',
+  'Billing',
+];
   const [arrival, setArrival] = useState('');
   const [priority, setPriority] = useState('Normal');
   const [error, setError] = useState(null);
@@ -35,8 +44,12 @@ export default function AddCustomerForm({ onAdd }) {
       <h2>Add someone to the queue</h2>
       <div className="form-row">
         <input placeholder="Customer name" value={name} onChange={(e) => setName(e.target.value)} required />
-        <input placeholder="Service required" value={service} onChange={(e) => setService(e.target.value)} required />
-      </div>
+<select value={service} onChange={(e) => setService(e.target.value)} required>
+  <option value="" disabled>Service required</option>
+  {SERVICES.map((s) => (
+    <option key={s} value={s}>{s}</option>
+  ))}
+</select>      </div>
       <div className="form-row">
         <input type="datetime-local" value={arrival} onChange={(e) => setArrival(e.target.value)} required />
         <select value={priority} onChange={(e) => setPriority(e.target.value)}>
