@@ -172,29 +172,65 @@ body {
   font-weight: 500;
 }
 
-.banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border-radius: 12px;
-  padding: 12px 14px;
-  margin-bottom: 16px;
-  font-size: 14px;
+.error-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(18, 34, 38, 0.52);
 }
 
-.banner-error {
+.error-popup {
+  width: min(420px, 100%);
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 28px 24px 22px;
+  text-align: center;
+  box-shadow: 0 24px 64px rgba(18, 34, 38, 0.28);
+}
+
+.error-popup-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  color: #B42318;
   background: #FEF3F2;
-  color: var(--danger);
   border: 1px solid #FECDCA;
 }
 
-.banner-dismiss {
-  border: none;
-  background: transparent;
-  color: inherit;
+.error-popup-title {
+  margin: 0 0 8px;
+  font-size: 20px;
   font-weight: 700;
-  padding: 4px 6px;
+  letter-spacing: -0.03em;
+}
+
+.error-popup-message {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+button.error-popup-btn {
+  min-width: 120px;
+  background: var(--danger);
+  color: white;
+  border-color: var(--danger);
+}
+
+button.error-popup-btn:hover {
+  background: #912018;
+  border-color: #912018;
 }
 
 .status-row {
@@ -633,12 +669,6 @@ fieldset.field {
 }
 
 .form-footer .primary { padding: 10px 16px; }
-
-.form-error {
-  color: var(--danger);
-  font-size: 13px;
-  margin-right: auto;
-}
 
 .legend {
   display: flex;

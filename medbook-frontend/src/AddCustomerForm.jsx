@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ErrorPopup from './ErrorPopup';
 
 const SERVICES = [
   'General Consultation',
@@ -131,11 +132,16 @@ export default function AddCustomerForm({ onAdd }) {
       </div>
 
       <div className="form-footer">
-        {error && <div className="form-error">{error}</div>}
         <button type="submit" className="primary" disabled={submitting}>
           {submitting ? 'Adding…' : 'Add to queue'}
         </button>
       </div>
+
+      <ErrorPopup
+        title="Couldn’t add this customer"
+        message={error}
+        onClose={() => setError(null)}
+      />
     </form>
   );
 }

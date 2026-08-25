@@ -1,7 +1,8 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { getQueue, getServing, addCustomer, updateStatus } from './api';
 import QueueTable from './QueueTable';
 import AddCustomerForm from './AddCustomerForm';
+import ErrorPopup from './ErrorPopup';
 import { formatWaitingTime, initials, PRIORITY_STYLES } from './priorityHelpers';
 import './App.css';
 
@@ -10,8 +11,9 @@ export default function App() {
   const [serving, setServing] = useState(null);
   const [loading, setLoading] = useState(true);
   const [connectionError, setConnectionError] = useState(null);
-  const [actionError, setActionError] = useState(null);
+  const [popupError, setPopupError] = useState(null);
   const [lastRefresh, setLastRefresh] = useState(null);
+  const wasOfflineRef = useRef(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -19,9 +21,17 @@ export default function App() {
       setCustomers(Array.isArray(queue) ? queue : []);
       setServing(current?.id ? current : null);
       setConnectionError(null);
+      wasOfflineRef.current = false;
       setLastRefresh(new Date());
     } catch (err) {
       setConnectionError(err.message);
+      if (!wasOfflineRef.current) {
+        setPopupError({
+          title: 'Can’t reach the server',
+          message: err.message,
+        });
+      }
+      wasOfflineRef.current = true;
     } finally {
       setLoading(false);
     }
@@ -39,12 +49,14 @@ export default function App() {
   }
 
   async function handleStatusChange(id, status) {
-    setActionError(null);
     try {
       await updateStatus(id, status);
       await refresh();
     } catch (err) {
-      setActionError(err.message);
+      setPopupError({
+        title: 'Couldn’t update the queue',
+        message: err.message,
+      });
     }
   }
 
@@ -102,21 +114,6 @@ export default function App() {
             </div>
           </div>
         </div>
-
-        {connectionError && (
-          <div className="banner banner-error" role="alert">
-            Can’t reach the server: {connectionError}
-          </div>
-        )}
-
-        {actionError && (
-          <div className="banner banner-error" role="alert">
-            {actionError}
-            <button type="button" className="banner-dismiss" onClick={() => setActionError(null)}>
-              Dismiss
-            </button>
-          </div>
-        )}
 
         <div className="status-row">
           <div className="status-card serving-card">
@@ -230,6 +227,12 @@ export default function App() {
           <QueueTable customers={customers} onStatusChange={handleStatusChange} />
         </section>
       </main>
+
+      <ErrorPopup
+        title={popupError?.title}
+        message={popupError?.message}
+        onClose={() => setPopupError(null)}
+      />
     </div>
   );
 }
