@@ -77,5 +77,4 @@ learning curve to be navigation and offline/reconnect behaviour rather than the 
 ## AI use
 
 Claude (Anthropic) -  used throughout for structuring the code, working through the
-priority logic, writing and reviewing tests, and fixing a database setup issue early on. I
-wrote, ran, and can explain everything submitted here.
+priority logic, writing and reviewing tests, and fixing a database setup issue early on. 
