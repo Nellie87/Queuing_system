@@ -6,10 +6,12 @@ export default function AddCustomerForm({ onAdd }) {
   const [arrival, setArrival] = useState('');
   const [priority, setPriority] = useState('Normal');
   const [error, setError] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError(null);
+    setSubmitting(true);
     try {
       await onAdd({
         name,
@@ -17,24 +19,36 @@ export default function AddCustomerForm({ onAdd }) {
         original_arrival_at: arrival,
         original_priority: priority,
       });
-      setName(''); setService(''); setArrival('');
+      setName('');
+      setService('');
+      setArrival('');
+      setPriority('Normal');
     } catch (err) {
-      setError(err.message || 'Failed to add customer');
+      setError(err.message || 'Could not add this customer. Check the details and try again.');
+    } finally {
+      setSubmitting(false);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} required />
-      <input placeholder="Service required" value={service} onChange={(e) => setService(e.target.value)} required />
-      <input type="datetime-local" value={arrival} onChange={(e) => setArrival(e.target.value)} required />
-      <select value={priority} onChange={(e) => setPriority(e.target.value)}>
-        <option>Normal</option>
-        <option>Priority</option>
-        <option>Emergency</option>
-      </select>
-      <button type="submit">Add Customer</button>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+    <form className="add-form" onSubmit={handleSubmit}>
+      <h2>Add someone to the queue</h2>
+      <div className="form-row">
+        <input placeholder="Customer name" value={name} onChange={(e) => setName(e.target.value)} required />
+        <input placeholder="Service required" value={service} onChange={(e) => setService(e.target.value)} required />
+      </div>
+      <div className="form-row">
+        <input type="datetime-local" value={arrival} onChange={(e) => setArrival(e.target.value)} required />
+        <select value={priority} onChange={(e) => setPriority(e.target.value)}>
+          <option value="Normal">Normal</option>
+          <option value="Priority">Priority</option>
+          <option value="Emergency">Emergency</option>
+        </select>
+        <button type="submit" className="primary" disabled={submitting}>
+          {submitting ? 'Adding…' : 'Add to queue'}
+        </button>
+      </div>
+      {error && <div className="form-error">{error}</div>}
     </form>
   );
 }
