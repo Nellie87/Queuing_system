@@ -62,18 +62,22 @@ export default function App() {
 
       <div className="status-row">
         <div className="status-card serving-card">
-          <div className="status-card-label">Currently being served</div>
-          {loading ? (
-            <div className="status-card-empty">Loading…</div>
-          ) : serving ? (
-            <>
-              <div className="status-card-name">{serving.name}</div>
-              <div className="status-card-meta">{serving.service_required}</div>
-            </>
-          ) : (
-            <div className="status-card-empty">No one right now</div>
-          )}
-        </div>
+  <div className="status-card-label">Currently being served</div>
+  {loading ? (
+    <div className="status-card-empty">Loading…</div>
+  ) : serving ? (
+    <>
+      <div className="status-card-name">{serving.name}</div>
+      <div className="status-card-meta">{serving.service_required}</div>
+      <div className="status-card-actions">
+        <button onClick={() => handleStatusChange(serving.id, 'Completed')}>Mark done</button>
+        <button onClick={() => handleStatusChange(serving.id, 'Waiting')}>Put back in queue</button>
+      </div>
+    </>
+  ) : (
+    <div className="status-card-empty">No one right now</div>
+  )}
+</div>
 
         <div className="status-card next-card">
           <div className="status-card-label">Next to serve</div>

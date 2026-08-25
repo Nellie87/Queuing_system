@@ -194,3 +194,17 @@ button.danger { color: #B23A1A; border-color: #F0C7B8; }
   height: 9px;
   border-radius: 50%;
 }
+
+.status-card-actions {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.status-card-actions button {
+  background: white;
+  border: none;
+  color: #21713D;
+}
+
+.status-card-actions button:hover { background: #EAF6EE; }
