@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import ErrorPopup from './ErrorPopup';
+import { localDateTimeValue, toIsoDateTime } from './priorityHelpers';
 
 const SERVICES = [
   'General Consultation',
@@ -20,7 +21,7 @@ export default function AddCustomerForm({ onAdd }) {
   const [name, setName] = useState('');
   const [service, setService] = useState('');
   const [customService, setCustomService] = useState('');
-  const [arrival, setArrival] = useState('');
+  const [arrival, setArrival] = useState(localDateTimeValue);
   const [priority, setPriority] = useState('Normal');
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -42,13 +43,13 @@ export default function AddCustomerForm({ onAdd }) {
       await onAdd({
         name,
         service_required: finalService,
-        original_arrival_at: arrival,
+        original_arrival_at: toIsoDateTime(arrival),
         original_priority: priority,
       });
       setName('');
       setService('');
       setCustomService('');
-      setArrival('');
+      setArrival(localDateTimeValue());
       setPriority('Normal');
     } catch (err) {
       setError(err.message || 'Could not add this customer. Check the details and try again.');
@@ -107,6 +108,7 @@ export default function AddCustomerForm({ onAdd }) {
           <input
             type="datetime-local"
             value={arrival}
+            max={localDateTimeValue()}
             onChange={(e) => setArrival(e.target.value)}
             required
           />

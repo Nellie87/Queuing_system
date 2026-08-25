@@ -20,11 +20,24 @@ export const TRANSITION_LABELS = {
 };
 
 export function formatWaitingTime(minutes) {
-  if (minutes <= 0) return '0m';
-  if (minutes < 60) return `${minutes}m`;
-  const hrs = Math.floor(minutes / 60);
-  const mins = minutes % 60;
+  const minsTotal = Math.max(0, Math.floor(Number(minutes) || 0));
+  if (minsTotal < 60) return `${minsTotal}m`;
+  const hrs = Math.floor(minsTotal / 60);
+  const mins = minsTotal % 60;
   return mins === 0 ? `${hrs}h` : `${hrs}h ${mins}m`;
+}
+
+export function localDateTimeValue(date = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+export function toIsoDateTime(localValue) {
+  const parsed = new Date(localValue);
+  if (Number.isNaN(parsed.getTime())) {
+    throw new Error('Enter a valid arrival time.');
+  }
+  return parsed.toISOString();
 }
 
 export function escalationNote(customer) {

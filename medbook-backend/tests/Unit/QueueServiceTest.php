@@ -15,6 +15,26 @@ class QueueServiceTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_waiting_minutes_is_elapsed_time_from_original_arrival()
+    {
+        $customer = Customer::factory()->create([
+            'original_arrival_at' => now()->subMinutes(37),
+        ]);
+        $service = new QueueService();
+
+        $this->assertEquals(37, $service->calculateWaitingMinutes($customer, now()));
+    }
+
+    public function test_waiting_minutes_is_zero_when_arrival_is_in_the_future()
+    {
+        $customer = Customer::factory()->create([
+            'original_arrival_at' => now()->addMinutes(10),
+        ]);
+        $service = new QueueService();
+
+        $this->assertEquals(0, $service->calculateWaitingMinutes($customer, now()));
+    }
+
     public function test_normal_customer_escalates_to_priority_at_exactly_60_minutes()
     {
         $customer = Customer::factory()->create([

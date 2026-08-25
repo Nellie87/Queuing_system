@@ -49,7 +49,7 @@ class QueueService
     }
    public function calculateEffectivePriority(Customer $customer, Carbon $asOf): string
     {
-        $waitingMinutes = $customer->original_arrival_at->diffInMinutes($asOf);
+        $waitingMinutes = $this->calculateWaitingMinutes($customer, $asOf);
 
         return match ($customer->original_priority) {
             'Emergency' => 'Emergency',
@@ -68,10 +68,14 @@ class QueueService
         /**
      * Rule 4: waiting time is always from original arrival, regardless of
      * Being Served <-> Waiting transitions in between (clock never resets).
+     * Count elapsed full minutes using timestamps so timezone and Carbon
+     * signed-diffs cannot invert or fractionalize the result.
      */
     public function calculateWaitingMinutes(Customer $customer, Carbon $asOf): int
     {
-        return $customer->original_arrival_at->diffInMinutes($asOf);
+        $seconds = $asOf->getTimestamp() - $customer->original_arrival_at->getTimestamp();
+
+        return (int) max(0, intdiv($seconds, 60));
     }
 
     /**
