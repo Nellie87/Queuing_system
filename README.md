@@ -70,11 +70,8 @@ its own instead of polling, and a proper audit trail of who changed what.
 
 ## Mobile experience
 
-[Fill in honestly -  no experience mentioned so far. If none: I haven't built a mobile app
-before; I'd start with React Native to reuse this React background, and expect the real
-learning curve to be navigation and offline/reconnect behaviour rather than the UI itself.]
+Incorporated a mobile app built in Flutter for a project to help the deaf and hard of hearing
 
 ## AI use
 
-Claude (Anthropic) -  used throughout for structuring the code, working through the
-priority logic, writing and reviewing tests, and fixing a database setup issue early on. 
+Claude -  used partially as a coding peer
